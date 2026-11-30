@@ -1,0 +1,38 @@
+<!--Calculate Loan
+// Module 7 Programming Assignment (1)
+// Author: Carson Hebner
+
+- This is 1/3 files needed for this assignment
+- this file holds the html for the prompting page to compute the loan payment 
+  (where you enter the data)
+
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise 37.5</title>
+</head>
+
+<body>
+    <h1>
+        Compute Loan Payment
+    </h1>
+    <form action="LoanServlet" method="get">
+        <p> Loan Amount: </p>
+        <input type="number" name="amount" step="any">
+        <p>Annual Interest Rate:</p>
+        <input type="number" name="rate" step="any">
+        <p>Number of Years</p>
+        <input type="number" name="years">
+        <p></p>
+        <input type="submit" value="Compute Loan Payment">
+        <input type="reset" value="Reset">
+    </form>
+</body>
+
+
+</html>
