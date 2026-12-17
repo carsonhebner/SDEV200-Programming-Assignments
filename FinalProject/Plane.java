@@ -1,5 +1,5 @@
 // Plane Tracker 
-// SDEV-200 Final Project (11/8/26)
+// SDEV-200 Final Project (12/19/26)
 // Author: Carson Hebner
 
 // abstract class that holds the logic for each plane
@@ -14,23 +14,36 @@ public abstract class Plane {
     private static int planeCount;
 
     // constructor for the blank abstract plane
-    public Plane(String aircraftType, String toFrom, int altitude, String commercialOrPrivate, String timeOfRecording,
-            String callsign) {
+    public Plane(String aircraftType, String toFrom, int altitude, String callsign, String timeOfRecording,
+            String commercialOrPrivate) {
 
-        this.aircraftType = aircraftType;
-        this.toFrom = toFrom;
-        this.altitude = altitude;
-        this.commercialOrPrivate = commercialOrPrivate;
-        this.timeOfRecording = timeOfRecording;
-        this.callsign = callsign;
+        setAircraftType(aircraftType);
+        setToFrom(toFrom);
+        setAltitude(altitude);
+        setCommercialOrPrivate(commercialOrPrivate);
+        setTimeOfRecording(timeOfRecording);
+        setCallsign(callsign);
         planeCount++;
     }
 
     // toString() method to convert indivisual planes into a string
     @Override
     public String toString() {
-        return aircraftType + " | " + toFrom + " | " + altitude + " | " + callsign + " | " + timeOfRecording + " | "
+        return aircraftType + " | " + toFrom + " | " + altitude + " ft" + " | " + callsign + " | " + timeOfRecording + " | "
                 + commercialOrPrivate;
+    }
+
+    // method for lowering plane count if you remove a plane from the list
+    public static void decrementPlaneCount() {
+        planeCount--;
+    }
+
+    // method for throwing exceptions
+    private static String requireText(String value, String fieldName) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(fieldName + " cannot be blank.");
+        }
+        return value.trim();
     }
 
     // getter methods for each data type
@@ -63,28 +76,28 @@ public abstract class Plane {
     }
 
     // setter methods
-    public void setAircraftType(String aircraftType) {
-        this.aircraftType = aircraftType;
+    public final void setAircraftType(String aircraftType) {
+        this.aircraftType = requireText(aircraftType, "Aircraft Type");
     }
 
-    public void setToFrom(String toFrom) {
-        this.toFrom = toFrom;
+    public final void setToFrom(String toFrom) {
+        this.toFrom = requireText(toFrom, "To-From Location");
     }
 
-    public void setAltitude(int altitude) {
+    public final void setAltitude(int altitude) {
         this.altitude = altitude;
     }
 
-    public void setCommercialOrPrivate(String commercialOrPrivate) {
-        this.commercialOrPrivate = commercialOrPrivate;
+    public final void setCommercialOrPrivate(String commercialOrPrivate) {
+        this.commercialOrPrivate = requireText(commercialOrPrivate, "Commercial or Private");
     }
 
-    public void setTimeOfRecording(String timeOfRecording) {
-        this.timeOfRecording = timeOfRecording;
+    public final void setTimeOfRecording(String timeOfRecording) {
+        this.timeOfRecording = requireText(timeOfRecording, "Time of Recording");
     }
 
-    public void setCallsign(String callsign) {
-        this.callsign = callsign;
+    public final void setCallsign(String callsign) {
+        this.callsign = requireText(callsign, "Callsign");
     }
 
 }

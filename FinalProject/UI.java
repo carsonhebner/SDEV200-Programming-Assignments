@@ -1,5 +1,5 @@
 // Plane Tracker 
-// SDEV-200 Final Project (11/14/26)
+// SDEV-200 Final Project (12/19/26)
 // Author: Carson Hebner
 
 import javafx.application.Application;
@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -18,7 +19,7 @@ import javafx.stage.Stage;
 public class UI extends Application {
 
     // data fields
-    private FlightLog log = new FlightLog();
+    private FlightLog log = new FlightLog("planes.txt");
     private VBox lastFive;
     private Label planeCountLabel;
     private BorderPane pane;
@@ -33,9 +34,13 @@ public class UI extends Application {
     private BorderPane viewPlanesPane;
     private VBox allPlanes;
     private Label viewCountLabel;
+    private Label savedLabel = new Label();
 
     @Override
     public void start(Stage primarystage) {
+
+        // loading saved data from file (if applicable)
+        log.loadFromFile();
 
         // Creating Panes and Scenes 
         pane = new BorderPane();
@@ -63,31 +68,51 @@ public class UI extends Application {
         addView.getChildren().add(viewPlanes);
         addView.setAlignment(Pos.CENTER);
 
+        // Save button logic
+        Button save = new Button("Save Log");
+        addView.getChildren().add(save);
+        addView.getChildren().add(savedLabel);
+
+        save.setOnAction((actionEvent) -> {
+            boolean isSaved = log.saveToFile();
+            if (isSaved) {
+                savedLabel.setText("Planes saved at " + log.getLastSaved() + ".");
+            } else {
+                savedLabel.setText("Couldn't save planes, try again. ");
+            }
+        });
+
         // Displaying the last five added planes on the main screen
         lastFiveOutput();
 
-        // Lines 67-89 is adding the label and textFields for each plane data type (within "Add Plane" button)
+        // Lines 89-117 is adding the label and textFields for each plane data type (within "Add Plane" button)
         AircraftTypeField = new TextField();
-        planeData.add(new Label("Aircraft Type:"), 0, 1);
+        AircraftTypeField.setPromptText("(Ex. B737)");
+        planeData.add(new Label("Enter Aircraft Type: "), 0, 1);
         planeData.add(AircraftTypeField, 1, 1);
 
         toFromField = new TextField();
-        planeData.add(new Label("Enter the Aircrafts To and From Location:"), 0, 2);
+        toFromField.setPromptText("(Ex. CHI-IND)");
+        planeData.add(new Label("Enter the Aircrafts To and From Location: "), 0, 2);
         planeData.add(toFromField, 1, 2);
 
         altitudeField = new TextField();
-        planeData.add(new Label("Enter Aircraft Altitude:"), 0, 3);
+        altitudeField.setPromptText("(Ex. 32000)");
+        planeData.add(new Label("Enter Aircraft Altitude (feet): "), 0, 3);
         planeData.add(altitudeField, 1, 3);
 
         callsignField = new TextField();
-        planeData.add(new Label("Enter Aircrafts Callsign:"), 0, 4);
+        callsignField.setPromptText("(Ex. SWA3440)");
+        planeData.add(new Label("Enter Aircrafts Callsign: "), 0, 4);
         planeData.add(callsignField, 1, 4);
 
         timeOfRecField = new TextField();
-        planeData.add(new Label("Enter The Time of Recording:"), 0, 5);
+        timeOfRecField.setPromptText("(Ex. Nov. 19 at 7:15pm)");
+        planeData.add(new Label("Enter The Time of Recording: "), 0, 5);
         planeData.add(timeOfRecField, 1, 5);
 
         commOrPrivateField = new TextField();
+        commOrPrivateField.setPromptText("(Ex. Commercial)");
         planeData.add(new Label("Is The Aircraft Commercial or Private:"), 0, 6);
         planeData.add(commOrPrivateField, 1, 6);
 
@@ -99,6 +124,7 @@ public class UI extends Application {
         Button submit = new Button("Submit");
         planeData.add(submit, 1, 7);
         submit.setOnAction(actionEvent -> {
+            savedLabel.setText("");
             String aircraftType = AircraftTypeField.getText();
             String toFrom = toFromField.getText();
             int altitude = 0;
@@ -149,7 +175,7 @@ public class UI extends Application {
 
         addPlanePane.setCenter(planeData);
 
-        // (Lines 150-166) adding back buttons for the "Add Plane" and "View Planes" buttons
+        // (Lines 179-195) adding back buttons for the "Add Plane" and "View Planes" buttons
         Button back = new Button("Back");
         addPlanePane.setTop(back);
 
@@ -187,6 +213,7 @@ public class UI extends Application {
         primarystage.setTitle("Plane Tracker");
         primarystage.setMaximized(true);
         primarystage.show();
+
     }
 
     public static void main(String[] args) {
@@ -207,7 +234,20 @@ public class UI extends Application {
         allPlanes.getChildren().clear();
         for (LoggedPlane plane : log.getPlanes()) {
             Label planeListLabel = new Label(plane.toString());
-            allPlanes.getChildren().add(planeListLabel);
+            Button removeButton = new Button("Remove");
+            removeButton.setOnAction((actionEvent) -> {
+                savedLabel.setText("");
+                log.removePlane(plane);
+                outputAllPlanes();
+                viewCountLabel.setText("Plane Count: " + Plane.getPlaneCount());
+                planeCountLabel.setText("Plane Count: " + Plane.getPlaneCount());
+                lastFiveOutput();
+
+            });
+            HBox row = new HBox(10, planeListLabel, removeButton);
+            row.setAlignment(Pos.CENTER);
+            allPlanes.getChildren().add(row);
+
         }
     }
 }
